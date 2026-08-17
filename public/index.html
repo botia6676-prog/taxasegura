@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taxa Segura - Liberação de Acesso</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary-blue: #0A2540;
+      --secondary-blue: #0066FF;
+      --accent-green: #10B981;
+      --light-bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-dark: #1E293B;
+      --text-muted: #64748B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--light-bg); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; }
+
+    header { background-color: var(--primary-blue); color: white; padding: 1.25rem 2rem; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    header h1 { font-size: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+    .container { max-width: 520px; margin: 2rem auto; padding: 0 1rem; flex: 1; width: 100%; }
+    .card { background: var(--card-bg); border-radius: 16px; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01); text-align: center; border: 1px solid #E2E8F0; }
+
+    .icon-badge { width: 64px; height: 64px; background: #EFF6FF; color: var(--secondary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1rem auto; }
+
+    .price-tag { font-size: 2.25rem; color: var(--primary-blue); font-weight: 700; margin: 0.5rem 0 1.25rem 0; }
+
+    .form-group { text-align: left; margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0.35rem; }
+    .form-group input { width: 100%; padding: 0.85rem; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+    .form-group input:focus { border-color: var(--secondary-blue); box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1); }
+
+    .btn { background: var(--accent-green); color: white; border: none; padding: 1rem 1.5rem; font-size: 1.05rem; font-weight: 600; border-radius: 10px; cursor: pointer; width: 100%; transition: transform 0.1s, background 0.2s; display: inline-block; text-decoration: none; }
+    .btn:hover { background: #059669; }
+    .btn:active { transform: scale(0.99); }
+    .btn-secondary { background: var(--secondary-blue); margin-top: 1rem; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .feature-list { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1.25rem; border-radius: 12px; margin: 1.5rem 0; text-align: left; }
+    .feature-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 0.85rem; }
+    .feature-item:last-child { margin-bottom: 0; }
+    .feature-icon { background: #D1FAE5; color: #059669; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+    .feature-text { font-size: 0.9rem; color: var(--text-dark); line-height: 1.4; }
+
+    .qr-box { background: #F1F5F9; padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0; display: flex; flex-direction: column; align-items: center; }
+    #qrcode-container { margin-bottom: 1rem; padding: 12px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    #qrcode-container img { margin: 0 auto; }
+
+    .status-badge { display: inline-block; padding: 0.4rem 1.1rem; border-radius: 20px; font-weight: 600; font-size: 0.85rem; margin-top: 0.5rem; }
+    .status-pending { background: #FEF3C7; color: #D97706; }
+    .status-success { background: #D1FAE5; color: #059669; }
+
+    .refund-box { background: #EFF6FF; border-left: 4px solid var(--secondary-blue); padding: 1rem; border-radius: 6px; text-align: left; margin-top: 1.25rem; }
+    .refund-box h4 { color: var(--primary-blue); font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .refund-box p { font-size: 0.825rem; color: var(--text-muted); line-height: 1.3; }
+
+    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--secondary-blue); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 1rem auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    footer { text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem; margin-top: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛡️ Taxa Segura</h1>
+  </header>
+
+  <div class="container">
+    
+    <!-- 0. LANDING PAGE / EXPLICAÇÃO (TELA INICIAL) -->
+    <div id="screen-landing" class="card screen active">
+      <div class="icon-badge">🛡️</div>
+      <h2 style="color: var(--primary-blue); font-size: 1.4rem;">O que é o Taxa Segura?</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem; line-height: 1.5;">
+        Sistema de verificação de identidade e proteção contra fraudes para liberação imediata do seu acesso.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <div class="feature-text"><strong>Validação Simbólica:</strong> Pix no valor de R$ 13,80 para confirmar titularidade.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <div class="feature-text"><strong>Acesso Imediato:</strong> Liberação automática assim que o Pix for detectado.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">✓</div>
+          <div class="feature-text"><strong>100% Reembolsável:</strong> O valor de R$ 13,80 retorna para sua conta em até 24h.</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="showScreen('screen-home')">Entendi, quero liberar meu acesso</button>
+    </div>
+
+    <!-- 1. FORMULÁRIO DE DADOS -->
+    <div id="screen-home" class="card screen">
+      <h2 style="color: var(--primary-blue); font-size: 1.3rem;">Dados para Validação</h2>
+      <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">Informe seus dados para gerar o Pix de confirmação.</p>
+      
+      <div class="price-tag">R$ 13,80</div>
+
+      <form id="payment-form" onsubmit="startPayment(event)">
+        <div class="form-group">
+          <label for="name">Nome Completo</label>
+          <input type="text" id="name" required placeholder="Seu nome">
+        </div>
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" required placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+          <label for="document">CPF (Apenas números)</label>
+          <input type="text" id="document" maxlength="11" required placeholder="11144477735">
+        </div>
+        <div class="form-group">
+          <label for="phone">Telefone / WhatsApp</label>
+          <input type="text" id="phone" required placeholder="11999999999">
+        </div>
+
+        <button type="submit" class="btn" id="btn-submit">Gerar Pix de Liberação</button>
+      </form>
+
+      <div class="refund-box">
+        <h4>🔄 Reembolso 100% Garantido</h4>
+        <p>O valor de R$ 13,80 será reembolsado para a sua conta em até 24h após a validação do sistema.</p>
+      </div>
+    </div>
+
+    <!-- 2. PAGAMENTO PENDENTE -->
+    <div id="screen-pending" class="card screen">
+      <h2 style="color: var(--primary-blue); font-size: 1.3rem;">Aguardando Pagamento</h2>
+      <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem;">Escaneie o QR Code ou copie o código Pix abaixo.</p>
+
+      <div class="qr-box">
+        <div id="qrcode-container"></div>
+        <input type="text" id="pix-code" readonly style="width: 100%; padding: 0.6rem; text-align: center; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.8rem; background: #fff;" value="">
+        <button onclick="copyPix()" class="btn" style="margin-top: 0.75rem; padding: 0.6rem; font-size: 0.85rem; background: var(--secondary-blue);">Copiar Código Pix</button>
+      </div>
+
+      <div class="spinner"></div>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Aguardando confirmação automática da <strong>SigiloPay</strong>...</p>
+      <span class="status-badge status-pending">Status: Pendente</span>
+    </div>
+
+    <!-- 3. PAGAMENTO CONFIRMADO & ACESSO LIBERADO -->
+    <div id="screen-success" class="card screen">
+      <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎉</div>
+      <h2 style="color: var(--accent-green);">Pagamento Confirmado!</h2>
+      <p style="color: var(--text-muted); margin-top: 0.25rem;">Acesso liberado com sucesso.</p>
+
+      <div style="background: #F8FAFC; border: 1px dashed var(--accent-green); padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0;">
+        <h3 style="color: var(--primary-blue); font-size: 1.1rem;">🔓 Conteúdo Protegido</h3>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-dark);">Bem-vindo à área restrita do Taxa Segura.</p>
+      </div>
+
+      <button class="btn btn-secondary" onclick="showScreen('screen-refund')">Verificar Status do Reembolso</button>
+    </div>
+
+    <!-- 4. STATUS DO REEMBOLSO -->
+    <div id="screen-refund" class="card screen">
+      <h2 style="color: var(--primary-blue);">Status do Reembolso</h2>
+      <p style="color: var(--text-muted); margin-top: 0.25rem;">Devolução da taxa de R$ 13,80.</p>
+
+      <div style="margin: 2rem 0;">
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Status Atual:</p>
+        <span id="refund-status-tag" class="status-badge status-success" style="font-size: 1rem; padding: 0.5rem 1.25rem; margin-top: 0.5rem;">Solicitado</span>
+      </div>
+
+      <button class="btn" style="background: var(--primary-blue);" onclick="showScreen('screen-success')">Voltar ao Conteúdo</button>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Taxa Segura &copy; 2026 - Processado via SigiloPay</p>
+  </footer>
+
+  <script>
+    let currentTransactionId = null;
+    let pollInterval = null;
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    async function startPayment(event) {
+      event.preventDefault();
+
+      const btn = document.getElementById('btn-submit');
+      btn.innerText = 'Gerando Pix...';
+      btn.disabled = true;
+
+      const payload = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        document: document.getElementById('document').value,
+        phone: document.getElementById('phone').value
+      };
+
+      try {
+        const response = await fetch('/api/create-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          currentTransactionId = data.transactionId;
+          
+          document.getElementById('qrcode-container').innerHTML = '';
+          
+          new QRCode(document.getElementById('qrcode-container'), {
+            text: data.qrCode,
+            width: 180,
+            height: 180
+          });
+
+          document.getElementById('pix-code').value = data.qrCode;
+
+          showScreen('screen-pending');
+          startPolling();
+        } else {
+          alert('Erro ao gerar cobrança: ' + (data.details?.message || data.message || 'Verifique o CPF digitado.'));
+          btn.innerText = 'Gerar Pix de Liberação';
+          btn.disabled = false;
+        }
+      } catch (err) {
+        alert('Erro de conexão ao comunicar com o servidor.');
+        btn.innerText = 'Gerar Pix de Liberação';
+        btn.disabled = false;
+      }
+    }
+
+    function copyPix() {
+      const copyText = document.getElementById("pix-code");
+      copyText.select();
+      document.execCommand("copy");
+      alert("Código Pix copiado!");
+    }
+
+    function startPolling() {
+      pollInterval = setInterval(async () => {
+        if (!currentTransactionId) return;
+
+        try {
+          const res = await fetch(`/api/check-status/${currentTransactionId}`);
+          const data = await res.json();
+
+          if (data.paid) {
+            clearInterval(pollInterval);
+            document.getElementById('refund-status-tag').innerText = data.refundStatus;
+            showScreen('screen-success');
+          }
+        } catch (err) {
+          console.error('Erro na verificação:', err);
+        }
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
